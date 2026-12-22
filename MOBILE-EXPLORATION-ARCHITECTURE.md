@@ -24,13 +24,12 @@ The mobile exploration edition must not instantiate or expose weapon, firing, am
 ## Required separation work
 
 ### 1. Extract environment construction
-Create a dedicated environment builder (or refactor `world.gd` behind a narrow interface) that owns only:
-- shared geometry/material helpers;
-- station, streets, yards, houses, depot, gardens, bridge, harbor, and other selected scenery;
-- static collision for walking;
-- non-hostile ambient details.
+A first isolated station path is implemented:
+- `station.populate` detects the mobile exploration context and returns after building the station geometry/collision.
+- The mobile station path skips the carriage, station pair, original station effects, and original game/encounter-dependent setup.
+- `world.gd` still supplies the original geometry/material toolkit and environment; the mobile controller applies separate low-cost visual defaults.
 
-It must not require a combat game object. Replace back-references such as `game.sfx`, `game.elapsed`, `game.mode`, `game.world.ferry`, and combat/story stage values with explicit optional services or local environment state. Do not instantiate story-specific signal or encounter actors just to satisfy dependencies.
+The rest of the world is not yet a standalone environment package. Outdoor modules must be audited individually before reuse. Replace back-references such as `game.sfx`, `game.elapsed`, `game.mode`, `game.world.ferry`, and combat/story stage values with explicit optional services or local environment state. Do not instantiate story-specific signal or encounter actors just to satisfy dependencies.
 
 ### 2. Add a dedicated exploration runtime
 Add a new root scene and controller, independent from `main.gd` and `player.gd`. The controller owns:
@@ -63,11 +62,11 @@ Audit and profile:
 Use explicit quality tiers. Do not silently replace original desktop settings. Mobile presets must be isolated to the mobile edition.
 
 ### 5. Export and verification
-- Configure Android export only after a dedicated mobile main scene exists.
-- Configure Godot Web export separately; GitHub Pages must publish the exported Web build, not the repository source tree.
-- Add CI using a pinned Godot 4.7.x editor/export-template version.
-- Require headless import and export success before publishing artifacts.
-- A successful CI export is not a substitute for real-device testing.
+- Android and Web export presets are now configured with the `mobile_exploration` feature tag.
+- GitHub Actions now installs pinned Godot 4.7.2 and export templates, imports the project, runs a headless exploration-scene smoke test, exports Android and Web builds, and uploads them as workflow artifacts.
+- The headless import and scene smoke test passed in an earlier run.
+- The full Android/Web export workflow is being validated. A successful CI export is not a substitute for real-device testing.
+- GitHub Pages must publish the exported Web build, not the repository source tree.
 - Record Android device, OS, resolution, startup time, average/minimum FPS, memory, and known issues.
 
 ## Acceptance criteria
