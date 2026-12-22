@@ -57,6 +57,7 @@ func _build_environment() -> void:
 	world.name = "MobileExplorationWorld"
 	add_child(world)
 	world.setup(self)
+	world.build_service()
 	world.set_physics_process(false)
 
 	# Mobile-only quality defaults. Desktop/original project settings are untouched.
