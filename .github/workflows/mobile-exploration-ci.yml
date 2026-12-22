@@ -5,7 +5,17 @@ on:
     branches:
       - mobile-exploration
     paths:
-      - "**"
+      - "**.gd"
+      - "**.tscn"
+      - "**.tres"
+      - "**.res"
+      - "**.gdshader"
+      - "**.glb"
+      - "**.png"
+      - "**.wav"
+      - "**.bin"
+      - "project.godot"
+      - "export_presets.cfg"
       - ".github/workflows/mobile-exploration-ci.yml"
   pull_request:
     branches:
