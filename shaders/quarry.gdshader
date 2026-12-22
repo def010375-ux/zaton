@@ -1,0 +1,86 @@
+shader_type spatial;
+render_mode cull_disabled,diffuse_burley,specular_schlick_ggx;
+// Bush hammered kerbs, rubbed paving flags and the darker ashlar below.
+uniform sampler2D quartz : source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D cement : source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D moss_map : source_color,repeat_enable,filter_linear_mipmap;
+uniform sampler2D fields : repeat_enable,filter_linear_mipmap;
+uniform sampler2D patina : repeat_enable,filter_linear_mipmap;
+uniform sampler2D mirror_map : source_color,repeat_disable,filter_linear;
+uniform vec3 tint : source_color=vec3(.764,.728,.687);
+uniform vec3 sun_vector=vec3(.353,.288,-.89);
+uniform float span=.983;
+uniform float worn=.24;
+uniform float humidity=.6;
+uniform bool pavement=false;
+varying vec3 wp;
+varying vec3 mask;
+varying vec3 norm;
+varying float seed;
+void vertex(){
+	wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	norm=MODEL_NORMAL_MATRIX*NORMAL;
+	mask=COLOR.rgb;
+	seed=fract(dot(MODEL_MATRIX[3].xz,vec2(.6161,.168)));
+}
+void fragment(){
+	vec3 n=normalize(NORMAL)*(FRONT_FACING?1.:-1.);
+	vec3 side=abs(normalize(norm));
+	float horizontal=smoothstep(.71,.994,side.y);
+	vec2 proj=side.x>side.z?wp.zy:wp.xy;
+	if(side.y>.64)proj=wp.xz;
+	vec2 salt=proj+vec2(seed,mask.b)*7.496;
+	vec2 uv=salt/span;
+	vec3 grain=texture(quartz,uv*.831).rgb;
+	vec3 coarse=texture(cement,uv*.547).rgb;
+	vec4 gr=texture(fields,proj*.281);
+	vec4 small=texture(fields,salt*1.644);
+	vec4 sculpture=texture(patina,.233*proj+.047*gr.gr);
+	vec4 damp=texture(fields,vec2(.17*wp.x+.198*wp.z,.08*wp.y-.09*wp.z));
+	vec3 moss=texture(moss_map,proj*.639).rgb;
+	float marks=clamp(sculpture.b*.621+small.g*.522,.0,1.);
+	float cracks=smoothstep(.502,.868,sculpture.r*.793+sculpture.g*.389+gr.r*.24);
+	float edge=smoothstep(.26,.933,mask.r+small.a*.36-.168);
+	float lines=1.-smoothstep(.0,.137,abs(wp.y-7.33-gr.b*.123));
+	float splash=1.-smoothstep(7.092,7.539,wp.y-.159*small.a);
+	float stain=smoothstep(.45,.838,gr.g*.387+damp.g*.51+sculpture.g*.219+.13*splash);
+	float organic=clamp(stain*.772+splash*.586+lines*.238,.0,.957);
+	float erosion=worn*(.21+.53*gr.r+.614*edge);
+	vec3 stone=mix(grain,coarse,clamp(.17+.537*erosion+.132*marks,.0,.809))*tint;
+	stone*=.683+.379*mask.b+.413*seed;
+	stone*=1.-.682*cracks;
+	stone=mix(stone,grain*vec3(1.,.839,.668),.683*edge);
+	stone=mix(stone,moss*vec3(.599,.708,.533),organic);
+	float low=smoothstep(.55,.843,.51*gr.r+.571*damp.a+.253*small.g-.214*mask.b+cracks*.1);
+	float slick=clamp(.23+humidity*.593+.51*splash+.467*low-.61*edge,.0,1.);
+	float depth=pavement?smoothstep(.27,.889,low)*horizontal*(1.-edge)*smoothstep(.515,.946,mask.g):0.;
+	stone*=1.-.458*slick+.08*lines;
+	float h=mix(.0081,.0257,worn)*grain.g+.0043*coarse.r-cracks*.002;
+	h*=1.-smoothstep(15.,43.,length(VERTEX));
+	vec3 a=dFdx(VERTEX);
+	vec3 b=dFdy(VERTEX);
+	vec3 x=cross(b,n);
+	vec3 y=cross(n,a);
+	float det=dot(a,x);
+	vec3 grad=(x*dFdx(h)+y*dFdy(h))*sign(det)/max(1e-8,abs(det));
+	vec3 bump=grad*inversesqrt(1.+dot(grad,grad)*1.574);
+	NORMAL=normalize(n-bump*(1.-.858*depth));
+	float ao=clamp(mask.g,.25,1.);
+	AO=ao;
+	AO_LIGHT_AFFECT=.842;
+	ALBEDO=stone*(.372+.642*ao);
+	ROUGHNESS=clamp(.839-.366*slick-.337*depth+.177*(small.g-.5)+.086*organic,.136,.92);
+	SPECULAR=.267+.211*slick;
+	if(pavement){
+		vec3 view_n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
+		vec3 eye=normalize(CAMERA_POSITION_WORLD-wp);
+		vec3 ray=reflect(-eye,view_n);
+		float facing=clamp(dot(view_n,eye),.0,1.);
+		float fresnel=.073+.887*pow(1.-facing,3.8);
+		vec2 change=view_n.xz*vec2(.421,.767)+vec2(.0,.019);
+		vec2 coord=clamp(vec2(SCREEN_UV.x,1.-SCREEN_UV.y)+change,vec2(.0),vec2(1.));
+		vec3 reflected=texture(mirror_map,coord).rgb;
+		float source=pow(max(.0,dot(ray,sun_vector)),1367.);
+		EMISSION=depth*ao*(.71*reflected*fresnel+vec3(2.83,1.56,.64)*source);
+	}
+}

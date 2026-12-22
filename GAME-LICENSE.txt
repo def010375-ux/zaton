@@ -1,0 +1,58 @@
+Cryptopiy Attribution License 1.0 / Лицензия Cryptopiy с указанием авторства 1.0
+Copyright (c) 2026 Cryptopiy
+https://www.youtube.com/@cryptopiy_
+
+ENGLISH
+
+Anyone may use, run, study, copy, modify, combine, publish, distribute,
+sublicense and sell these games, their source code and original assets,
+in whole or in part, for any purpose, including commercial projects.
+
+When distributing, publishing or publicly showing the games, adaptations
+or materials that use them, credit the author's YouTube channel visibly.
+Include the following credit in the game credits, accompanying documentation,
+publication page or video description, as appropriate:
+
+Games by Cryptopiy — https://www.youtube.com/@cryptopiy_
+
+Equivalent wording in any language is welcome. Keep the name and URL.
+Include this license with copies or substantial portions of the games,
+code or original assets that you redistribute. Playing privately does
+not require a public credit. No royalty or prior permission is required.
+
+This license covers only rights held by the author. Godot Engine and
+third-party components retain their own licenses. See GODOT-NOTICES.txt
+in each Source folder. No endorsement by the author is implied.
+
+The materials are provided as is, without warranty of any kind.
+To the extent permitted by law, the author is not liable for claims,
+damages or other liability arising from their use.
+
+РУССКИЙ
+
+Каждый может свободно использовать, запускать, изучать, копировать,
+изменять, объединять, публиковать, распространять, сублицензировать
+и продавать эти игры, их исходный код и оригинальные материалы целиком
+или частично в любых целях, включая коммерческие проекты.
+
+При распространении, публикации или публичном показе игр, переработок
+или материалов с их использованием укажите YouTube-канал автора
+на видном месте. Подойдут титры игры, сопроводительная документация,
+страница публикации или описание видео. Пример подписи:
+
+Автор игр — Cryptopiy, https://www.youtube.com/@cryptopiy_
+
+Формулировку можно менять и переводить. Сохраните имя и ссылку.
+При распространении копий или существенных частей игр, их кода или
+оригинальных материалов приложите эту лицензию. Для личной игры
+публичная подпись не требуется. Платить или заранее запрашивать
+разрешение не нужно.
+
+Лицензия распространяется только на права, принадлежащие автору.
+Godot Engine и сторонние компоненты сохраняют собственные лицензии.
+Они приведены в GODOT-NOTICES.txt в каждой папке Source.
+Указание авторства не означает, что автор одобрил ваш проект.
+
+Материалы предоставляются как есть, без каких-либо гарантий.
+В пределах, допустимых законом, автор не несёт ответственности
+за претензии, ущерб и другие последствия использования материалов.

@@ -1,0 +1,63 @@
+shader_type spatial;
+render_mode diffuse_burley,specular_schlick_ggx,cull_disabled;
+// The rake of the old drips follows the coach. Flood marks are horizontal.
+uniform sampler2D streaks:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D ferrous:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D fields:repeat_enable,filter_linear_mipmap;
+uniform vec3 pigment:source_color=vec3(.67,.52,.33);
+uniform float damage=.674;
+uniform float metal=.327;
+uniform float rough=.64;
+uniform float damp_above=7.113;
+uniform float glow=.0;
+varying vec3 world_p;
+varying vec3 local_p;
+varying vec3 local_n;
+varying vec2 worn;
+void vertex(){
+	local_p=VERTEX;
+	local_n=NORMAL;
+	world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	worn=COLOR.rg;
+}
+void fragment(){
+	vec3 side=abs(normalize(local_n));
+	vec2 uv=(side.y>.812?local_p.xz:(side.x>.61?vec2(-local_p.z,-local_p.y):vec2(local_p.x,-local_p.y)));
+	uv=uv*.401+vec2(.132,.157);
+	vec2 large_uv=uv*vec2(.492,.459);
+	vec4 gr=texture(fields,large_uv);
+	vec4 salt=texture(fields,uv*1.336);
+	vec2 d=uv*.935+vec2(gr.r*.048,salt.g*.012);
+	vec3 old=texture(streaks,d).rgb;
+	vec3 scale=texture(ferrous,d*1.823).rgb;
+	float depth=world_p.y-damp_above-.044*salt.g;
+	float tide=1.-smoothstep(.0,.257,depth);
+	float line=1.-smoothstep(.0,.034,abs(depth-.121*gr.g));
+	float rise=1.-smoothstep(.242,.63,depth+.194*salt.b);
+	float wear=worn.r*.36+.142*rise+.211*(gr.b-.5);
+	float corrosion=1.-smoothstep(.048,.385,old.g-.091*gr.g-.342*wear);
+	float chips=damage*clamp(corrosion*(.641+gr.r*.753)+wear*.697,.0,1.39);
+	float runoff=smoothstep(.297,.911,gr.r*.947+salt.b*.33);
+	vec3 clean=pigment*(.621+old*.688+salt.b*.224);
+	vec3 rust=scale*vec3(1.671,1.043,.643)*(.62+1.411*salt.r);
+	clean=mix(clean,clean*vec3(.613,.447,.331),runoff*damage*.818);
+	vec3 colour=mix(clean,rust,min(chips,1.));
+	colour=mix(colour,vec3(.079,.096,.029),.386*rise*smoothstep(.434,.651,gr.b+.24*salt.g));
+	colour*=1.-.591*tide-.146*line;
+	float shadow=worn.g*(FRONT_FACING?1.:.287);
+	vec3 n=normalize(NORMAL)*(FRONT_FACING?1.:-1.);
+	float bump=(old.g*.173-.214*chips+salt.b*.076)*(1.-smoothstep(19.,61.,length(VERTEX)));
+	vec3 a=dFdx(VERTEX);
+	vec3 b=dFdy(VERTEX);
+	vec3 at=cross(b,n);
+	vec3 bt=cross(n,a);
+	float den=dot(a,at);
+	vec3 grad=(at*dFdx(bump)+bt*dFdy(bump))*sign(den);
+	NORMAL=normalize(n-.0124*grad/max(.0000001,abs(den)));
+	ALBEDO=colour*(.351+.631*shadow);
+	METALLIC=metal*(1.-.68*chips);
+	ROUGHNESS=clamp(rough+.153*chips-.347*tide+salt.g*.054,.121,.974);
+	AO=shadow;
+	AO_LIGHT_AFFECT=.593;
+	EMISSION=colour*(.062+glow)*shadow;
+}

@@ -1,0 +1,81 @@
+shader_type spatial;
+render_mode diffuse_burley,specular_schlick_ggx,cull_disabled;
+// Cupped timber with slivers of water trapped in the grain.
+uniform sampler2D earlywood:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D oak:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D fields:repeat_enable,filter_linear_mipmap;
+uniform sampler2D mirror_map:source_color,repeat_disable,filter_linear;
+uniform vec3 sunlight=vec3(.353,.288,-.89);
+uniform bool north=false;
+uniform bool deck=false;
+uniform float water_level=7.06;
+uniform float top=7.72;
+varying vec3 wp;
+varying vec3 lp;
+varying vec3 local_n;
+varying vec3 wear;
+void vertex(){
+	wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	lp=VERTEX;
+	local_n=NORMAL;
+	wear=COLOR.rgb;
+}
+void fragment(){
+	vec3 n=normalize(NORMAL)*(FRONT_FACING?1.:-1.);
+	vec3 side=abs(normalize(local_n));
+	float key=wear.b;
+	vec2 raw=north?lp.zx:lp.xz;
+	if(side.y<.593)raw.y=lp.y;
+	float shift=key+.273*floor(lp.x*2.33+.061);
+	vec2 uv=(raw+vec2(key*9.169,key*7.327))*vec2(.427,.826);
+	vec3 grain=texture(earlywood,uv).rgb;
+	vec3 bare=texture(oak,uv*vec2(1.218,1.437)+grain.g*.042).rgb;
+	vec4 gr=texture(fields,wp.xz*vec2(.137,.246)-.117*wp.y);
+	vec4 small=texture(fields,uv*vec2(.892,1.818));
+	vec4 grit=texture(fields,uv*vec2(6.7,9.3));
+	float mask=smoothstep(.367,.82,gr.g*.542+.582*small.b+.188*key);
+	float strain=clamp(small.r*.787+.45*gr.r,.0,1.);
+	float exposed=clamp(wear.r*.48+mask*.412,.0,.94);
+	float streak=1.-smoothstep(.0,.053,grain.g);
+	float wicking=1.-smoothstep(water_level+.041,water_level+.65,wp.y-.217*gr.r);
+	float level=(gr.r*.691+.41*gr.a+.433*small.g+.08*grit.b-.33*grain.g);
+	float light_rain=.166+.523*strain+.31*gr.r;
+	float pools=deck?smoothstep(.773,.979,level-4.1*(wp.y-top))*smoothstep(.82,.99,side.y):.0;
+	float damp=clamp(light_rain+.561*wicking+.417*pools,.0,1.);
+	vec3 ink=mix(grain*vec3(.633,.752,.839),bare*(.73+.61*mask),.319+.28*mask);
+	vec3 base=ink*(.573+key*.763)*(.561+gr.g*.69);
+	base=mix(base,vec3(.238,.149,.073)*(.316+.91*grit.b),exposed*.636);
+	base*=1.-.527*damp;
+	base=mix(base,vec3(.041,.045,.009)*(.83*grit.g+.784*gr.r),.711*wicking);
+	float age=wear.g*(FRONT_FACING?1.:.568);
+	float length_m=length(VERTEX);
+	float gap=1.-smoothstep(8.,29.,length_m);
+	float h=(.0243*grain.g+.016*bare.g-.0052*streak+.004*small.b)*gap;
+	vec3 a=dFdx(VERTEX);
+	vec3 b=dFdy(VERTEX);
+	vec3 x=cross(b,n);
+	vec3 y=cross(n,a);
+	float det=dot(a,x);
+	vec3 g=(x*dFdx(h)+y*dFdy(h))*sign(det)/max(1e-8,abs(det));
+	vec3 bump=g*inversesqrt(1.+dot(g,g)*2.46);
+	NORMAL=normalize(n-bump*(1.-.791*pools));
+	AO=age;
+	AO_LIGHT_AFFECT=.793;
+	ALBEDO=base*age;
+	ROUGHNESS=clamp(.839-.461*damp-.176*pools+.081*small.g,.131,.961);
+	SPECULAR=.243+.214*damp;
+	vec3 colour=base*age*.046;
+	if(deck && side.y>.84){
+		vec3 view_n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
+		vec3 eye=normalize(CAMERA_POSITION_WORLD-wp);
+		vec3 ray=reflect(-eye,view_n);
+		float facing=clamp(dot(view_n,eye),.0,1.);
+		float fresnel=.073+.927*pow(1.-facing,4.1);
+		vec2 change=view_n.xz*vec2(.283,.613);
+		vec2 coord=clamp(vec2(SCREEN_UV.x,1.-SCREEN_UV.y)+change,vec2(.001),vec2(.999));
+		vec3 mirror=texture(mirror_map,coord).rgb;
+		float source=pow(max(.0,dot(ray,sunlight)),1246.);
+		colour+=((.476*mirror*min(fresnel,.824))+vec3(3.43,1.53,.61)*source)*pools*age;
+	}
+	EMISSION=colour;
+}
