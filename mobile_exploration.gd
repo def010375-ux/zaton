@@ -13,7 +13,7 @@ var PLAY := 0
 var mode := 0
 var elapsed := 0.0
 
-var world: Node3D
+var world
 var actor: CharacterBody3D
 var camera: Camera3D
 
@@ -194,6 +194,7 @@ func _build_ui() -> void:
 
 	pause_panel = PanelContainer.new()
 	pause_panel.custom_minimum_size = Vector2(300, 300)
+	pause_panel.size = Vector2(300, 300)
 	pause_panel.visible = false
 	pause_panel.add_theme_stylebox_override("panel", _round_style(Color(0.035, 0.055, 0.06, 0.96), Color("b18b54"), 14))
 	ui_root.add_child(pause_panel)
@@ -384,6 +385,7 @@ func _update_interaction_target() -> void:
 	var from := camera.global_position
 	var to := from + (-camera.global_basis.z * 3.0)
 	var query := PhysicsRayQueryParameters3D.create(from, to, 2)
+	query.collide_with_areas = true
 	query.exclude = [actor.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	var target: Area3D
