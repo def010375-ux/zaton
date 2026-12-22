@@ -24,12 +24,15 @@ The mobile exploration edition must not instantiate or expose weapon, firing, am
 ## Required separation work
 
 ### 1. Extract environment construction
-A first isolated station path is implemented:
-- `station.populate` detects the mobile exploration context and returns after building the station geometry/collision.
-- The mobile station path skips the carriage, station pair, original station effects, and original game/encounter-dependent setup.
-- `world.gd` still supplies the original geometry/material toolkit and environment; the mobile controller applies separate low-cost visual defaults.
+A dedicated `mobile_world.gd` builder is now implemented and does not preload the original full `world.gd` controller. It builds:
+- station geometry and collision;
+- pump gallery, service passage and ascent stairs;
+- surveyed street surface, yard, garden and housing;
+- mobile-only low-cost environment defaults.
 
-The rest of the world is not yet a standalone environment package. Outdoor modules must be audited individually before reuse. Replace back-references such as `game.sfx`, `game.elapsed`, `game.mode`, `game.world.ferry`, and combat/story stage values with explicit optional services or local environment state. Do not instantiate story-specific signal or encounter actors just to satisfy dependencies.
+The mobile station path skips the carriage, station pair, original station effects and original game/encounter-dependent setup. Gallery, passage, ascent, garden and housing physics callbacks that expect the original game loop are disabled; the passage skips original game audio services. Puddle reflections are disabled in this mobile path.
+
+The river, harbor, dock, ferry and remaining outdoor systems are not yet included. Each must be audited individually before reuse. Replace back-references such as `game.sfx`, `game.elapsed`, `game.mode`, `game.world.ferry`, and combat/story stage values with explicit optional services or local environment state. Do not instantiate story-specific signal or encounter actors just to satisfy dependencies.
 
 ### 2. Add a dedicated exploration runtime
 Add a new root scene and controller, independent from `main.gd` and `player.gd`. The controller owns:
@@ -62,10 +65,11 @@ Audit and profile:
 Use explicit quality tiers. Do not silently replace original desktop settings. Mobile presets must be isolated to the mobile edition.
 
 ### 5. Export and verification
-- Android and Web export presets are now configured with the `mobile_exploration` feature tag.
-- GitHub Actions now installs pinned Godot 4.7.2 and export templates, imports the project, runs a headless exploration-scene smoke test, exports Android and Web builds, and uploads them as workflow artifacts.
-- The headless import and scene smoke test passed in an earlier run.
-- The full Android/Web export workflow is being validated. A successful CI export is not a substitute for real-device testing.
+- Android and Web export presets are configured with the `mobile_exploration` feature tag and selected-scene filtering.
+- GitHub Actions installs pinned Godot 4.7.2 and export templates, imports the project, runs a headless exploration-scene smoke test, exports Android and Web builds, reports sizes and uploads artifacts.
+- Headless import, scene smoke test, Android export and Web export all passed in CI for the first isolated build.
+- The first artifact was very large; mobile Web texture compression and separate artifact uploads are being tested.
+- A successful CI export is not a substitute for real-device testing.
 - GitHub Pages must publish the exported Web build, not the repository source tree.
 - Record Android device, OS, resolution, startup time, average/minimum FPS, memory, and known issues.
 
