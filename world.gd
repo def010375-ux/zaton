@@ -101,7 +101,12 @@ func build_service():
 	batch_target=indoors
 	baking=true
 	build_gallery()
+	if bool(game.get("mobile_exploration")):
+		gallery.set_physics_process(false)
+		passage.set_physics_process(false)
 	build_stairs()
+	if bool(game.get("mobile_exploration")):
+		ascent.set_physics_process(false)
 	flush()
 
 func build_street():
