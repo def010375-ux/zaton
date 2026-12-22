@@ -1,0 +1,113 @@
+name: Import Zaton source project
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_import:
+        description: "Type IMPORT to copy the upstream Source folder into this repository"
+        required: true
+        type: string
+        default: "IMPORT"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-zaton-source
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: Copy upstream Godot project
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Validate manual confirmation
+        shell: bash
+        run: |
+          if [ "${{ inputs.confirm_import }}" != "IMPORT" ]; then
+            echo "::error::Confirmation must be exactly IMPORT."
+            exit 1
+          fi
+
+      - name: Checkout destination repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Fetch only the upstream Source folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://github.com/Cryptopiy/GPT-6.3-ASTRA-1MIN-10MIN-24H-METRO.git \
+            "$RUNNER_TEMP/zaton-upstream"
+          cd "$RUNNER_TEMP/zaton-upstream"
+          git sparse-checkout set 03-24h-Persistent/Source
+          test -f 03-24h-Persistent/Source/project.godot
+          test -f 03-24h-Persistent/Source/welcome.tscn
+          echo "SOURCE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "SOURCE_DIR=$RUNNER_TEMP/zaton-upstream/03-24h-Persistent/Source" >> "$GITHUB_ENV"
+
+      - name: Copy project and preserve destination README
+        shell: bash
+        run: |
+          set -euo pipefail
+          rsync -a "$SOURCE_DIR/" "$GITHUB_WORKSPACE/"
+          cat > IMPORT-REPORT.md <<EOF
+          # Zaton source import
+
+          - Upstream: https://github.com/Cryptopiy/GPT-6.3-ASTRA-1MIN-10MIN-24H-METRO
+          - Imported directory: 03-24h-Persistent/Source
+          - Upstream commit: $SOURCE_COMMIT
+          - Imported on: $(date -u +'%Y-%m-%d %H:%M:%S UTC')
+
+          The upstream GAME-LICENSE.txt and GODOT-NOTICES.txt are included.
+          EOF
+
+      - name: Verify project and GitHub file-size limits
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f project.godot
+          test -f welcome.tscn
+          test -f GAME-LICENSE.txt
+          test -f GODOT-NOTICES.txt
+
+          FILE_COUNT=$(find . -type f -not -path './.git/*' | wc -l)
+          TOTAL_BYTES=$(du -sb --exclude=.git . | cut -f1)
+          echo "Files in destination: $FILE_COUNT"
+          echo "Working-tree bytes: $TOTAL_BYTES"
+
+          if find . -type f -not -path './.git/*' -size +100M -print -quit | grep -q .; then
+            echo "::error::At least one file exceeds GitHub's 100 MiB regular-Git limit. Import stopped before push."
+            find . -type f -not -path './.git/*' -size +100M -printf '%p %s bytes\n'
+            exit 1
+          fi
+
+          if [ "$TOTAL_BYTES" -gt 1073741824 ]; then
+            echo "::error::Working tree exceeds 1 GiB. Review repository-size strategy before pushing."
+            exit 1
+          fi
+
+          if grep -RIl '^version https://git-lfs.github.com/spec/v1$' . --exclude-dir=.git | grep -q .; then
+            echo "::error::Git LFS pointer files detected. This workflow does not silently replace LFS objects."
+            exit 1
+          fi
+
+          echo "Verified $FILE_COUNT files; no file exceeds 100 MiB."
+
+      - name: Commit and push imported project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to import."
+            exit 0
+          fi
+          git commit -m "Import Zaton Godot source project"
+          git push origin HEAD:main
