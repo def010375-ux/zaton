@@ -57,11 +57,12 @@ func populate(world):
 	flush()
 	lighting()
 	add_fans()
-	drain_loop=w.game.sfx.source("bleed",Vector3(14.989,1.14,-11.31),-19.8,1.77,10.43)
-	extractor=w.game.sfx.source("shaft",Vector3(18.219,4.18,-7.123),-21.42,3.54,16.91)
-	if extractor:
-		extractor.volume_db=-80.
-		extractor.stream_paused=true
+	if not bool(w.game.get("mobile_exploration")):
+		drain_loop=w.game.sfx.source("bleed",Vector3(14.989,1.14,-11.31),-19.8,1.77,10.43)
+		extractor=w.game.sfx.source("shaft",Vector3(18.219,4.18,-7.123),-21.42,3.54,16.91)
+		if extractor:
+			extractor.volume_db=-80.
+			extractor.stream_paused=true
 
 func shell():
 	draw_layers=2
