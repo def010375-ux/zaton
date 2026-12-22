@@ -15,6 +15,9 @@ func setup(world):
 	w=world
 	mats=w.mats
 	name="Отражения на улице"
+	if bool(w.game.get("mobile_exploration")):
+		dry=true
+		return
 	var flags:=OS.get_cmdline_user_args()
 	full=flags.has("--full-puddles")
 	dry=flags.has("--no-puddles")
