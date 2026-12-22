@@ -120,6 +120,8 @@ func build_street():
 	garden=preload("res://garden.gd").new()
 	outdoors.add_child(garden)
 	garden.populate(self)
+	if bool(game.get("mobile_exploration")):
+		garden.set_physics_process(false)
 	rain=preload("res://rain_mirror.gd").new()
 	outdoors.add_child(rain)
 	rain.setup(self)
@@ -128,6 +130,8 @@ func build_houses():
 	housing=preload("res://housing.gd").new()
 	outdoors.add_child(housing)
 	housing.populate(self)
+	if bool(game.get("mobile_exploration")):
+		housing.set_physics_process(false)
 
 func build_motorpool():
 	wrecks=preload("res://wrecks.gd").new()
