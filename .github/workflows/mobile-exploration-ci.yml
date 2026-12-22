@@ -79,6 +79,9 @@ jobs:
           mkdir -p build/web
           godot --headless --path . --export-release "Web Exploration" build/web/index.html
 
+      - name: Report build sizes
+        run: du -h build/Zaton-Mobile-Exploration.apk build/web/index.html build/web/*.wasm build/web/*.pck || true
+
       - name: Upload Android and Web builds
         uses: actions/upload-artifact@v4
         with:
