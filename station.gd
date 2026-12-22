@@ -10,7 +10,7 @@ var steam:=[]
 var decals:=[]
 var arc_t:=0.0
 var coach
-var pair=preload("res://pair.gd").new()
+var pair
 
 func populate(w):
 	world=w
@@ -20,12 +20,16 @@ func populate(w):
 	baking=true
 	build_station()
 	flush()
+	if bool(game.get("mobile_exploration")):
+		return
 	fx=preload("res://atmosphere.gd").new()
 	add_child(fx)
 	waterworks()
 	coach=preload("res://coach.gd").new()
 	add_child(coach)
 	coach.populate(w)
+	if pair == null:
+		pair=preload("res://pair.gd").new()
 	add_child(pair)
 	pair.mount(game)
 	
@@ -54,10 +58,15 @@ func build_station():
 		rod(s,p,p+Vector3(0,0,33),.094+i*.011,"rust")
 		for n in 9:
 			rod(s,p+Vector3(0,0,n*4),p+Vector3(0,0,n*4+.087),.142+i*.008,"iron")
-	wall_utilities(s)
+	if bool(world.game.get("mobile_exploration")):
+		for z in [-12.0, -4.0, 4.0, 12.0]:
+			wall_lamp(s, Vector3(9.43, 2.45, z), 1.25, 4.8)
+	else:
+		wall_utilities(s)
 	track_details(s)
 	pump_gate(s)
-	station_light(s)
+	if not bool(world.game.get("mobile_exploration")):
+		station_light(s)
 
 func arch_pt(a:float,offset:float,z:float) -> Vector3:
 	return Vector3(1.09+(4.46-offset)*cos(a),3.7+(3.46-offset)*sin(a),z)
