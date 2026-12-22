@@ -8,6 +8,7 @@ config/name="ЗАТОН"
 config/description="Последний рейс"
 config/version="1.2.0"
 run/main_scene="res://welcome.tscn"
+run/main_scene.mobile_exploration="res://mobile_exploration.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/show_image=false
 boot_splash/image="res://beacon.png"
