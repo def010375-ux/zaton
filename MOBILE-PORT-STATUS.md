@@ -27,25 +27,34 @@ Before reusing `world.gd`, environment construction must be decoupled from the o
 
 ## Implemented in this branch
 - Added `mobile_exploration.tscn` and an independent `mobile_exploration.gd` controller.
-- Added first-person walking, keyboard fallback, touch joystick, touch camera look, safe inspection prompts, pause menu, language toggle, and a mobile-only graphics toggle.
-- Reused the original station geometry and collision from `station.gd`.
-- Added an exploration-only station build path that skips the original carriage, character/weapon rig, station pair, and encounter-dependent ambience.
+- Added first-person walking, keyboard fallback, touch joystick, touch camera look, safe inspection prompts, pause menu, language toggle, and mobile-only graphics settings.
+- Added a separate `mobile_world.gd` builder. It does not load the original full `world.gd` controller.
+- Reused original station, pump-gallery, passage, ascent, street, garden, and housing geometry/collision.
+- Opened the non-combat exploration route through the station, gallery and stair ascent; the outdoor yard and housing become visible as the player reaches the surface.
+- The mobile path skips the carriage, station pair, original player/weapon rig, creature actors, combat effects, and original sound/game callbacks.
 - Added a feature-tag main-scene override for `mobile_exploration`; the normal desktop main scene remains `welcome.tscn`.
-- Added Android and Web export presets.
-- Added GitHub Actions to import the project, smoke-test the exploration scene, export an Android APK and Web build, and upload both as artifacts.
+- Added Android and Web export presets using the mobile scene and its dependencies.
+- Added GitHub Actions for Godot import, scene smoke test, Android APK export, Web export, size reporting, and separate artifact uploads.
 
 ## Verification
 - [x] Godot 4.7.2 headless project import passed.
-- [x] The isolated exploration scene passed an 8-frame headless smoke test (workflow run for commit `19f8be9`).
-- [ ] The combined Android/Web export workflow is running; artifacts are not yet verified.
+- [x] The isolated mobile exploration scene passed the 8-frame headless smoke test on commit `b1f9d31`.
+- [x] Android APK export succeeded on commit `b1f9d31`.
+- [x] Web export succeeded on commit `b1f9d31`.
+- [x] Workflow artifact upload succeeded on commit `b1f9d31`.
+- [ ] Latest run with the original `world.gd` restored and separate artifacts is still being validated.
 - [ ] Real-device touch, rendering, performance, memory, and browser testing remain outstanding.
 
+## Build size observed in the first successful export
+- Android APK: approximately 389 MB.
+- Web PCK: approximately 362 MB; WebAssembly: approximately 38 MB.
+- This is a large first build. A follow-up export enables mobile texture compression for Web and splits APK/Web artifacts; its size is not yet confirmed.
+
 ## Remaining work
-- [ ] Expand beyond the station into the rest of the original non-combat environment.
-- [ ] Decouple outdoor environment modules from original story/game callbacks where required.
-- [ ] Profile and optimize full route, shaders, textures, physics, and audio for Android/Web.
-- [ ] Verify APK and Web artifacts from the export workflow.
-- [ ] Test on a real Android device and mobile browser; record FPS, memory, load time, and issues.
+- [ ] Extend the exploration route to the river, harbor, docks and other non-combat areas.
+- [ ] Review remaining optional preloads and unused resources to reduce build size.
+- [ ] Profile and optimize shaders, textures, physics and memory on Android/Web.
+- [ ] Test on a real Android device and mobile browser; record FPS, memory, load time and issues.
 
 ## Current status
-A separate, runnable exploration scene now exists and passes a headless smoke test. The first implemented area is the original station, with touch movement/look and safe inspection. The complete original route has not yet been ported, and no APK/Web artifact has yet been confirmed. The original `main` branch remains unchanged.
+A separate mobile exploration edition now has a runnable route through the station, pump gallery, ascent and part of the outdoor city. Android and Web exports have both succeeded in CI, but the first builds are large and have not been tested on a physical phone or browser. The original `main` branch remains unchanged.
