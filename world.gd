@@ -15,9 +15,9 @@ var trees
 var garden
 var housing
 var wrecks
-var glazing
+var glazing=preload("res://streetglass.gd").new()
 var transit
-var hunt
+var hunt=preload("res://hunt_chart.gd").new()
 var street
 var rain
 var skylight=preload("res://skylight.gd").new()
@@ -101,12 +101,7 @@ func build_service():
 	batch_target=indoors
 	baking=true
 	build_gallery()
-	if bool(game.get("mobile_exploration")):
-		gallery.set_physics_process(false)
-		passage.set_physics_process(false)
 	build_stairs()
-	if bool(game.get("mobile_exploration")):
-		ascent.set_physics_process(false)
 	flush()
 
 func build_street():
@@ -120,8 +115,6 @@ func build_street():
 	garden=preload("res://garden.gd").new()
 	outdoors.add_child(garden)
 	garden.populate(self)
-	if bool(game.get("mobile_exploration")):
-		garden.set_physics_process(false)
 	rain=preload("res://rain_mirror.gd").new()
 	outdoors.add_child(rain)
 	rain.setup(self)
@@ -130,8 +123,6 @@ func build_houses():
 	housing=preload("res://housing.gd").new()
 	outdoors.add_child(housing)
 	housing.populate(self)
-	if bool(game.get("mobile_exploration")):
-		housing.set_physics_process(false)
 
 func build_motorpool():
 	wrecks=preload("res://wrecks.gd").new()
@@ -142,8 +133,6 @@ func build_depot():
 	transit=preload("res://trolley.gd").new()
 	outdoors.add_child(transit)
 	transit.populate(self)
-	if glazing == null:
-		glazing=preload("res://streetglass.gd").new()
 	glazing.install(self)
 
 func build_gardens():
@@ -184,9 +173,7 @@ func finish_river():
 	water=preload("res://water.gd").new()
 	add_child(water)
 	water.setup(game)
-	if not bool(game.get("mobile_exploration")) and not OS.get_cmdline_user_args().has("--run=pawprint"):
-		hunt=preload("res://hunt_chart.gd").new()
-		hunt.prepare()
+	if not OS.get_cmdline_user_args().has("--run=pawprint"):hunt.prepare()
 
 func environment():
 	var w:=WorldEnvironment.new()
