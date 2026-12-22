@@ -2,7 +2,7 @@ extends Node3D
 ## Separate, non-combat mobile exploration entry point.
 ## It deliberately does not instantiate main.gd, player.gd, creature.gd, or combat modules.
 
-const World = preload("res://world.gd")
+const World = preload("res://mobile_world.gd")
 const WALK_SPEED := 3.15
 const GRAVITY := 18.0
 const TOUCH_LOOK_SENSITIVITY := 0.0036
