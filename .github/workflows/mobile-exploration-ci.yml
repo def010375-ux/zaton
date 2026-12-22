@@ -1,0 +1,42 @@
+name: Mobile Exploration Validation
+
+on:
+  push:
+    branches:
+      - mobile-exploration
+    paths:
+      - "**.gd"
+      - "**.tscn"
+      - "project.godot"
+      - ".github/workflows/mobile-exploration-ci.yml"
+  pull_request:
+    branches:
+      - mobile-exploration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  godot-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.7.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="4.7.2"
+          curl -L --fail --retry 3 -o godot.zip "https://github.com/godotengine/godot/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          chmod +x Godot_v${VERSION}-stable_linux.x86_64
+          sudo mv Godot_v${VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          godot --version
+
+      - name: Import project resources
+        run: godot --headless --editor --path . --import --quit
+
+      - name: Smoke test the isolated exploration scene
+        run: godot --headless --path . --quit-after 8 res://mobile_exploration.tscn
