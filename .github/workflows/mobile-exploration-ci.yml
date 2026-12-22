@@ -82,12 +82,18 @@ jobs:
       - name: Report build sizes
         run: du -h build/Zaton-Mobile-Exploration.apk build/web/index.html build/web/*.wasm build/web/*.pck || true
 
-      - name: Upload Android and Web builds
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: zaton-mobile-builds
-          path: |
-            build/Zaton-Mobile-Exploration.apk
-            build/web/
+          name: zaton-android-apk
+          path: build/Zaton-Mobile-Exploration.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload mobile Web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: zaton-mobile-web
+          path: build/web/
           if-no-files-found: error
           retention-days: 14
