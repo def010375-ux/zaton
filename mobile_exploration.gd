@@ -58,7 +58,21 @@ func _build_environment() -> void:
 	add_child(world)
 	world.setup(self)
 	world.build_service()
+	world.build_street()
+	world.build_houses()
 	world.set_physics_process(false)
+	world.outdoors.visible = false
+	if world.gallery:
+		world.gallery.set_barrier(1.0)
+	if world.latch:
+		world.latch.disabled = true
+	if world.gate:
+		world.gate.position.y = 4.18
+	if world.exit_light:
+		world.exit_light.light_energy = 3.82
+	if world.exit_sign:
+		world.exit_sign.shaded = false
+		world.exit_sign.modulate = Color("81ffaf")
 
 	# Mobile-only quality defaults. Desktop/original project settings are untouched.
 	world.env.ssao_enabled = false
@@ -368,6 +382,18 @@ func _physics_process(delta: float) -> void:
 	velocity.z = direction.z * WALK_SPEED
 	actor.velocity = velocity
 	actor.move_and_slide()
+	_update_world_visibility()
+
+
+func _update_world_visibility() -> void:
+	if not is_instance_valid(actor) or not is_instance_valid(world):
+		return
+	var p := actor.global_position
+	var feet_y := p.y - 0.84
+	world.station.visible = p.x < 22.5 and p.z > -18.7 and feet_y < 3.0
+	world.indoors.visible = (p.x > 1.3 or p.z < -3.2) and p.z > -57.0
+	world.outdoors.visible = feet_y > 1.3
+	world.river.visible = false
 
 
 func _process(delta: float) -> void:
