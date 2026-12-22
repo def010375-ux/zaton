@@ -25,18 +25,27 @@ A separate exploration runtime is required. It must not route through `welcome.g
 
 Before reusing `world.gd`, environment construction must be decoupled from the original game context. The detailed implementation plan and acceptance criteria are in [MOBILE-EXPLORATION-ARCHITECTURE.md](MOBILE-EXPLORATION-ARCHITECTURE.md).
 
-## Required phases
-- [x] Create a separate working branch from `main`.
-- [x] Audit the entry scene and core startup chain.
-- [x] Identify the main gameplay and environment-context dependencies.
-- [x] Document the isolated exploration architecture and acceptance criteria.
-- [ ] Extract environment construction from original game/story dependencies.
-- [ ] Implement a dedicated exploration scene and controller.
-- [ ] Add responsive touch movement, camera look, and safe contextual interaction.
-- [ ] Audit rendering, shaders, physics, audio, and texture memory for Android/Web.
-- [ ] Configure Android export and verify an APK build.
-- [ ] Configure Web export and verify the exported build in a mobile browser.
-- [ ] Test on a real Android device; record frame rate, memory use, load time, and known limitations.
+## Implemented in this branch
+- Added `mobile_exploration.tscn` and an independent `mobile_exploration.gd` controller.
+- Added first-person walking, keyboard fallback, touch joystick, touch camera look, safe inspection prompts, pause menu, language toggle, and a mobile-only graphics toggle.
+- Reused the original station geometry and collision from `station.gd`.
+- Added an exploration-only station build path that skips the original carriage, character/weapon rig, station pair, and encounter-dependent ambience.
+- Added a feature-tag main-scene override for `mobile_exploration`; the normal desktop main scene remains `welcome.tscn`.
+- Added Android and Web export presets.
+- Added GitHub Actions to import the project, smoke-test the exploration scene, export an Android APK and Web build, and upload both as artifacts.
+
+## Verification
+- [x] Godot 4.7.2 headless project import passed.
+- [x] The isolated exploration scene passed an 8-frame headless smoke test (workflow run for commit `19f8be9`).
+- [ ] The combined Android/Web export workflow is running; artifacts are not yet verified.
+- [ ] Real-device touch, rendering, performance, memory, and browser testing remain outstanding.
+
+## Remaining work
+- [ ] Expand beyond the station into the rest of the original non-combat environment.
+- [ ] Decouple outdoor environment modules from original story/game callbacks where required.
+- [ ] Profile and optimize full route, shaders, textures, physics, and audio for Android/Web.
+- [ ] Verify APK and Web artifacts from the export workflow.
+- [ ] Test on a real Android device and mobile browser; record FPS, memory, load time, and issues.
 
 ## Current status
-The branch contains the source audit and a concrete implementation architecture. No gameplay scripts have been changed, no mobile scene/controller has been implemented, and no APK/Web build has been produced. The original `main` branch remains unchanged.
+A separate, runnable exploration scene now exists and passes a headless smoke test. The first implemented area is the original station, with touch movement/look and safe inspection. The complete original route has not yet been ported, and no APK/Web artifact has yet been confirmed. The original `main` branch remains unchanged.
