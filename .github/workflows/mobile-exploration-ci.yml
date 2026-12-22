@@ -1,13 +1,11 @@
-name: Mobile Exploration Validation
+name: Mobile Exploration Build
 
 on:
   push:
     branches:
       - mobile-exploration
     paths:
-      - "**.gd"
-      - "**.tscn"
-      - "project.godot"
+      - "**"
       - ".github/workflows/mobile-exploration-ci.yml"
   pull_request:
     branches:
@@ -18,13 +16,27 @@ permissions:
   contents: read
 
 jobs:
-  godot-smoke-test:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Godot 4.7.2
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install Godot 4.7.2 and export templates
         shell: bash
         run: |
           set -euo pipefail
@@ -33,10 +45,34 @@ jobs:
           unzip -q godot.zip
           chmod +x Godot_v${VERSION}-stable_linux.x86_64
           sudo mv Godot_v${VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          curl -L --fail --retry 3 -o templates.tpz "https://github.com/godotengine/godot/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_export_templates.tpz"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${VERSION}.stable"
+          unzip -q templates.tpz -d /tmp/godot-export-templates
+          cp -a /tmp/godot-export-templates/templates/. "$HOME/.local/share/godot/export_templates/${VERSION}.stable/"
           godot --version
 
       - name: Import project resources
         run: godot --headless --editor --path . --import --quit
 
-      - name: Smoke test the isolated exploration scene
+      - name: Smoke test isolated exploration scene
         run: godot --headless --path . --quit-after 8 res://mobile_exploration.tscn
+
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android Exploration" build/Zaton-Mobile-Exploration.apk
+
+      - name: Export mobile Web build
+        run: |
+          mkdir -p build/web
+          godot --headless --path . --export-release "Web Exploration" build/web/index.html
+
+      - name: Upload Android and Web builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: zaton-mobile-builds
+          path: |
+            build/Zaton-Mobile-Exploration.apk
+            build/web/
+          if-no-files-found: error
+          retention-days: 14
